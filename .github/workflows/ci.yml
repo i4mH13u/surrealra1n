@@ -25,12 +25,21 @@ jobs:
           echo "version_raw=$VERSION" >> $GITHUB_OUTPUT
           
           # Generate tag name based on version format
-          if [[ "$VERSION_NO_V" =~ ^([0-9]+\.[0-9]+)\ beta\ ([0-9]+)\ re-release\ ([0-9]+)$ ]]; then
+          if [[ "$VERSION_NO_V" =~ ^([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            # Semantic versioning: v2.0.1 → 2.0.1
+            TAG="$VERSION_NO_V"
+          elif [[ "$VERSION_NO_V" =~ ^([0-9]+\.[0-9]+)\ beta\ ([0-9]+)\ re-release\ ([0-9]+)$ ]]; then
             TAG="${BASH_REMATCH[1]}-beta${BASH_REMATCH[2]}-rr${BASH_REMATCH[3]}"
           elif [[ "$VERSION_NO_V" =~ ^([0-9]+\.[0-9]+)\ beta\ ([0-9]+)\ re-release$ ]]; then
             TAG="${BASH_REMATCH[1]}-beta${BASH_REMATCH[2]}-rr"
           elif [[ "$VERSION_NO_V" =~ ^([0-9]+\.[0-9]+)\ beta\ ([0-9]+)$ ]]; then
             TAG="${BASH_REMATCH[1]}-beta${BASH_REMATCH[2]}"
+          elif [[ "$VERSION_NO_V" =~ ^([0-9]+\.[0-9]+)\ beta$ ]]; then
+            TAG="${BASH_REMATCH[1]}-beta"
+          elif [[ "$VERSION_NO_V" =~ ^([0-9]+\.[0-9]+)\ RC\ ([0-9]+)$ ]]; then
+            TAG="${BASH_REMATCH[1]}-rc${BASH_REMATCH[2]}"
+          elif [[ "$VERSION_NO_V" =~ ^([0-9]+\.[0-9]+)\ RC$ ]]; then
+            TAG="${BASH_REMATCH[1]}-rc"
           elif [[ "$VERSION_NO_V" =~ ^([0-9]+\.[0-9]+)$ ]]; then
             TAG="$VERSION_NO_V"
           else
@@ -57,9 +66,10 @@ jobs:
           release_name: ${{ steps.parse.outputs.version_raw }}
           body: ${{ steps.parse.outputs.notes }}
           draft: false
-          # prerelease: ${{ contains(steps.parse.outputs.version_raw, 'beta') }}
+          prerelease: ${{ contains(steps.parse.outputs.version_raw, 'beta') || contains(steps.parse.outputs.version_raw, 'RC') }}
       
       - name: Mark as Latest Release
+        if: ${{ !contains(steps.parse.outputs.version_raw, 'beta') && !contains(steps.parse.outputs.version_raw, 'RC') }}
         run: |
           gh release edit ${{ steps.parse.outputs.tag }} --latest
         env:

@@ -1,5 +1,8 @@
-v2.0 beta 27 re-release 4
+v2.3 beta 12
 
 RELEASE NOTES:
 
-Add rmmod (thanks to @Remedgit for the PR!)
+Not recommended for daily usage.
+Fixed App Store/AirDrop (maybe) on iPad mini 4 16.1.x.
+
+Patches source: https://github.com/pwnerblu/ipadmini4-ipados16-patches
